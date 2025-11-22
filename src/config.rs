@@ -194,6 +194,7 @@ pub struct WmConfig {
     pub river: RiverConfig,
 
     #[cfg(feature = "dwl")]
+    #[serde(default)]
     pub dwl: DwlConfig,
 }
 
@@ -205,7 +206,6 @@ pub struct RiverConfig {
 #[cfg(feature = "dwl")]
 #[derive(Debug, Deserialize, Default)]
 pub struct DwlConfig {
-    // TODO: add the ability to rename layers for mangowc users
     pub max_tag: Option<u8>,
 }
 

@@ -25,7 +25,7 @@ impl DwlInfoProvider {
 
         Some(Self {
             ipc_manager,
-            max_tag: config.dwl.max_tag.unwrap_or(32),
+            max_tag: config.dwl.max_tag.unwrap_or(0),
             output_ipcs: Vec::new(),
         })
     }
@@ -130,7 +130,9 @@ fn ipc_manager_cb(ctx: EventCtx<State, ZdwlIpcManagerV2>) {
     use zdwl_ipc_manager_v2::Event;
     match ctx.event {
         Event::Tags(count) => {
-            dwl.max_tag = count as u8;
+            if dwl.max_tag == 0 {
+                dwl.max_tag = count as u8;
+            }
         }
         Event::Layout(_) => (), // unused
     }
