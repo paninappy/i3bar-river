@@ -345,7 +345,7 @@ impl Bar {
         );
 
         // Borders
-        cairo_ctx.set_operator(cairo::Operator::DestAtop);
+        cairo_ctx.set_operator(cairo::Operator::DestOver);
         ss.config.border.apply(&cairo_ctx);
         cairo_ctx.rectangle(
             0.0,
