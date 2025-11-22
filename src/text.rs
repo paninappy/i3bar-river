@@ -16,6 +16,7 @@ thread_local! {
 #[derive(Clone, Debug, PartialEq)]
 pub struct RenderOptions {
     pub x_offset: f64,
+    pub y_offset: f64,
     pub bar_height: f64,
     pub fg_color: Color,
     pub bg_color: Option<Color>,
@@ -92,7 +93,7 @@ impl ComputedText {
 
     pub fn render(&self, context: &cairo::Context, options: RenderOptions) {
         context.save().unwrap();
-        context.translate(options.x_offset - options.overlap, 0.0);
+        context.translate(options.x_offset - options.overlap, options.y_offset);
 
         // Draw background
         if let Some(bg) = options.bg_color {

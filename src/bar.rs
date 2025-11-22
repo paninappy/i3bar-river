@@ -69,7 +69,7 @@ impl Bar {
             throttle: None,
             throttled: false,
             width: 0,
-            height: state.shared_state.config.height,
+            height: state.shared_state.config.total_height(),
             scale120: None,
             surface,
             viewport: state.viewporter.get_viewport(conn, surface),
@@ -164,8 +164,10 @@ impl Bar {
             ),
         };
 
-        let width_f = self.width as f64;
-        let height_f = self.height as f64;
+        let full_width = self.width as f64;
+        let full_height = self.height as f64;
+        let blocks_width = (self.width - ss.config.borders_horiz()) as f64;
+        let blocks_height = (self.height - ss.config.borders_vert()) as f64;
 
         let (buffer, canvas) = ss
             .shm
@@ -203,8 +205,17 @@ impl Bar {
             cairo_ctx.save().unwrap();
             cairo_ctx.set_operator(cairo::Operator::Source);
         }
+
         ss.config.background.apply(&cairo_ctx);
-        cairo_ctx.paint().unwrap();
+        cairo_ctx.rectangle(
+            ss.config.border_left as f64,
+            ss.config.border_top as f64,
+            blocks_width,
+            blocks_height,
+        );
+
+        cairo_ctx.fill().unwrap();
+
         if ss.config.blend {
             cairo_ctx.restore().unwrap();
         }
@@ -242,8 +253,9 @@ impl Bar {
             computed.render(
                 &cairo_ctx,
                 RenderOptions {
-                    x_offset: offset_left,
-                    bar_height: height_f,
+                    x_offset: ss.config.border_left as f64 + offset_left,
+                    y_offset: ss.config.border_top as f64,
+                    bar_height: blocks_height,
                     fg_color: color.fg,
                     bg_color: Some(color.bg),
                     r_left: if left_joined { 0.0 } else { ss.config.tags_r },
@@ -275,7 +287,8 @@ impl Bar {
                     &cairo_ctx,
                     RenderOptions {
                         x_offset: offset_left,
-                        bar_height: height_f,
+                        y_offset: ss.config.border_top as f64,
+                        bar_height: blocks_height,
                         fg_color: ss.config.tag_inactive_fg,
                         bg_color: None,
                         r_left: 0.0,
@@ -307,7 +320,8 @@ impl Bar {
                     &cairo_ctx,
                     RenderOptions {
                         x_offset: offset_left,
-                        bar_height: height_f,
+                        y_offset: ss.config.border_top as f64,
+                        bar_height: blocks_height,
                         fg_color: ss.config.tag_urgent_fg,
                         bg_color: Some(ss.config.tag_urgent_bg),
                         r_left: ss.config.tags_r,
@@ -326,9 +340,20 @@ impl Bar {
             ss.blocks_cache.get_computed(),
             &mut self.blocks_btns,
             offset_left,
-            width_f,
-            height_f,
+            blocks_width,
+            blocks_height,
         );
+
+        // Borders
+        cairo_ctx.set_operator(cairo::Operator::DestAtop);
+        ss.config.border.apply(&cairo_ctx);
+        cairo_ctx.rectangle(
+            0.0,
+            0.0,
+            full_width,
+            full_height,
+        );
+        cairo_ctx.fill().unwrap();
 
         self.viewport
             .set_destination(conn, self.width as i32, self.height as i32);
@@ -362,7 +387,7 @@ impl Bar {
 
         let config = &shared_state.config;
 
-        self.layer_surface.set_size(conn, 0, config.height);
+        self.layer_surface.set_size(conn, 0, config.total_height());
         self.layer_surface.set_anchor(conn, config.position.into());
         self.layer_surface.set_margin(
             conn,
@@ -373,7 +398,7 @@ impl Bar {
         );
         self.layer_surface.set_exclusive_zone(
             conn,
-            (shared_state.config.height) as i32
+            (shared_state.config.total_height()) as i32
                 + if config.position == Position::Top {
                     shared_state.config.margin_bottom
                 } else {
@@ -402,7 +427,12 @@ fn render_blocks(
     full_width: f64,
     full_height: f64,
 ) {
-    context.rectangle(offset_left, 0.0, full_width - offset_left, full_height);
+    context.rectangle(
+        offset_left + config.border_left as f64,
+        config.border_top as f64,
+        full_width - offset_left,
+        full_height
+    );
     context.clip();
 
     struct LogialBlock<'a> {
@@ -499,7 +529,8 @@ fn render_blocks(
             to_render.render(
                 context,
                 RenderOptions {
-                    x_offset: full_width - blocks_width,
+                    x_offset: full_width + config.border_left as f64 - blocks_width,
+                    y_offset: config.border_top as f64,
                     bar_height: full_height,
                     fg_color: block.color.unwrap_or(config.color),
                     bg_color: block.background,

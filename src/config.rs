@@ -26,6 +26,7 @@ pub struct Config {
     pub tag_urgent_bg: Color,
     pub tag_inactive_fg: Color,
     pub tag_inactive_bg: Color,
+    pub border: Color,
     // font and size
     pub font: Font,
     pub height: u32,
@@ -39,6 +40,10 @@ pub struct Config {
     pub tags_margin: f64,
     pub blocks_r: f64,
     pub blocks_overlap: f64,
+    pub border_top: u32,
+    pub border_bottom: u32,
+    pub border_left: u32,
+    pub border_right: u32,
     // misc
     pub position: Position,
     pub layer: Layer,
@@ -72,6 +77,7 @@ impl Default for Config {
             tag_urgent_bg: Color::from_rgba_hex(0xcc241dff),
             tag_inactive_fg: Color::from_rgba_hex(0xd79921ff),
             tag_inactive_bg: Color::from_rgba_hex(0x282828ff),
+            border: Color::from_rgba_hex(0xa89984ff),
 
             font: Font::new("monospace 10"),
             height: 24,
@@ -85,6 +91,10 @@ impl Default for Config {
             tags_margin: 0.0,
             blocks_r: 0.0,
             blocks_overlap: 0.0,
+            border_top: 0,
+            border_bottom: 0,
+            border_left: 0,
+            border_right: 0,
 
             position: Position::Top,
             layer: Layer::Top,
@@ -128,6 +138,18 @@ impl Config {
                 Self::default()
             }
         })
+    }
+
+    pub fn borders_vert(&self) -> u32 {
+        self.border_top + self.border_bottom
+    }
+
+    pub fn borders_horiz(&self) -> u32 {
+        self.border_left + self.border_right
+    }
+
+    pub fn total_height(&self) -> u32 {
+        self.height + self.border_top + self.border_bottom
     }
 
     pub fn output_enabled(&self, output: &str) -> bool {
