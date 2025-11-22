@@ -36,4 +36,9 @@ impl SharedState {
     pub fn get_niri(&mut self) -> Option<&mut wm_info_provider::NiriInfoProvider> {
         self.downcast_provider()
     }
+
+    #[cfg(feature = "dwl")]
+    pub fn get_dwl(&mut self) -> Option<&mut wm_info_provider::DwlInfoProvider> {
+        self.downcast_provider()
+    }
 }

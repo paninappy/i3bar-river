@@ -27,6 +27,11 @@ mod niri;
 #[cfg(feature = "niri")]
 pub use niri::*;
 
+#[cfg(feature = "dwl")]
+mod dwl;
+#[cfg(feature = "dwl")]
+pub use dwl::*;
+
 pub trait WmInfoProvider: Any {
     fn register(&self, _: &mut EventLoop) {}
 
@@ -68,6 +73,11 @@ pub fn bind(conn: &mut Connection<State>, config: &WmConfig) -> Box<dyn WmInfoPr
     #[cfg(feature = "niri")]
     if let Some(niri) = NiriInfoProvider::new() {
         return Box::new(niri);
+    }
+
+    #[cfg(feature = "dwl")]
+    if let Some(dwl) = DwlInfoProvider::bind(conn, config) {
+        return Box::new(dwl);
     }
 
     Box::new(DummyInfoProvider)

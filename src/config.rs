@@ -98,6 +98,8 @@ impl Default for Config {
 
             wm: WmConfig {
                 river: RiverConfig { max_tag: 9 },
+                #[cfg(feature = "dwl")]
+                dwl: DwlConfig::default(),
             },
 
             output: HashMap::new(),
@@ -190,11 +192,21 @@ impl From<Layer> for zwlr_layer_shell_v1::Layer {
 #[derive(Debug, Deserialize)]
 pub struct WmConfig {
     pub river: RiverConfig,
+
+    #[cfg(feature = "dwl")]
+    pub dwl: DwlConfig,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct RiverConfig {
     pub max_tag: u8,
+}
+
+#[cfg(feature = "dwl")]
+#[derive(Debug, Deserialize, Default)]
+pub struct DwlConfig {
+    // TODO: add the ability to rename layers for mangowc users
+    pub max_tag: Option<u8>,
 }
 
 #[derive(Debug, Deserialize)]
